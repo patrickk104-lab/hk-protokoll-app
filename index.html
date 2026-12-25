@@ -92,7 +92,7 @@ nav.tabs a.an{background:var(--blau);color:#fff;border-color:var(--blau)}
 <header><a href="#/"><img src="logo.png" alt="HK-Aerosports"></a><div class="t" id="status">Protokolle</div></header>
 <main><nav class="tabs noprint" id="tabs"></nav><div id="app"><div class="leer">Lade …</div></div></main>
 <script>
-/* HK-Aerosports Protokoll-App – Version 12
+/* HK-Aerosports Protokoll-App – Version 14
    Daten: privates GitHub-Repository (daten.json), Änderungen -> aenderungen.json, der Pi übernimmt sie.
    Ohne GitHub-Einstellungen und vom Pi geöffnet: Daten direkt vom Pi.
    Live-Ansicht: direkt vom Pi (über Tailscale). */
@@ -319,11 +319,21 @@ function live() {
     let z = null;
     try { const r = await holen(piBasis() + '/api/live', {cache: 'no-store'}, 2500); z = await r.json(); } catch (x) {}
     const lv = $('#lv'); if (!lv) return;
-    if (!z) { lv.innerHTML = `<div class="banner rot">Pi nicht erreichbar</div><div class="leer">Ist der Pi eingeschaltet und Tailscale am Handy verbunden?<br>Adresse unter ⚙︎: ${esc(piBasis() || location.origin)}</div>`; return; }
-    if (z.alter == null || z.alter > 5) { lv.innerHTML = '<div class="banner">Dashboard läuft nicht</div><div class="leer">Der Pi ist erreichbar, aber das Dashboard ist geschlossen.</div>'; return; }
+    const fehler = !z ? `Pi nicht erreichbar – ist der Pi eingeschaltet und Tailscale am Handy verbunden?`
+                 : (z.alter == null || z.alter > 5) ? 'Pi erreichbar, aber das Dashboard ist geschlossen.' : '';
+    let vorher = null;
+    if (fehler) {
+      try { vorher = JSON.parse(localStorage.getItem('hklive') || 'null'); } catch (x) {}
+      document.querySelectorAll('#zk button').forEach(b => b.classList.remove('an'));
+      if (!vorher || !vorher.z) { lv.innerHTML = `<div class="banner rot">Keine Live-Verbindung</div><div class="leer">${esc(fehler)}<br>Adresse unter ⚙︎: ${esc(piBasis() || location.origin)}</div>`; return; }
+      z = vorher.z;
+    } else {
+      try { localStorage.setItem('hklive', JSON.stringify({z, t: Date.now()})); } catch (x) {}
+    }
+    const kopf = vorher ? `<div class="banner">OFFLINE – letzter Stand vom ${new Date(vorher.t).toLocaleString('de-AT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div><div class="klein" style="margin:-4px 0 8px">${esc(fehler)}</div>` : '';
     const pct = (v, f) => `<div class="balken"><i style="width:${Math.max(0, Math.min(100, v || 0))}%;background:${f}"></i></div>`;
-    document.querySelectorAll('#zk button').forEach(b => b.classList.toggle('an', Math.round(z.ziel_hoehe) === +b.dataset.m));
-    lv.innerHTML = `${z.status ? `<div class="banner${/VENTILSCHUTZ/.test(z.status) ? ' rot' : ''}">${esc(z.status)}</div>` : ''}
+    if (!vorher) document.querySelectorAll('#zk button').forEach(b => b.classList.toggle('an', Math.round(z.ziel_hoehe) === +b.dataset.m));
+    lv.innerHTML = `${kopf}<div${vorher ? ' style="opacity:.55"' : ''}>${z.status ? `<div class="banner${/VENTILSCHUTZ/.test(z.status) ? ' rot' : ''}">${esc(z.status)}</div>` : ''}
       ${z.verbunden ? '' : '<div class="banner rot">Arduino nicht verbunden</div>'}
       <div class="kachel" style="grid-template-columns:1fr"><div><span>AKTUELLE HÖHE</span><div class="live-hoehe">${Math.round(z.hoehe ?? 0)} <small>m</small></div>
         <span>Ziel ${Math.round(z.ziel_hoehe ?? 0)} m · ${z.manueller_modus ? 'HAND' : 'AUTO'}${z.vario != null ? ' · ' + zahl(z.vario, 'm/s') : ''}</span></div></div>
@@ -337,7 +347,7 @@ function live() {
       </div>
       ${wetterKachel(z)}
       <div class="klein" style="text-align:center">${z.modus === 'WARTUNG' ? 'Wartung' : 'Neubau'} · Nr. ${esc(z.nummer)} · Stufen: ${
-        Object.entries(z.stufen || {}).filter(([k, v]) => v != null).map(([k]) => k).join(', ') || '–'}</div>`;
+        Object.entries(z.stufen || {}).filter(([k, v]) => v != null).map(([k]) => k).join(', ') || '–'}</div></div>`;
   };
   runde(); if (!livetimer) livetimer = setInterval(runde, 1000);
 }
@@ -511,7 +521,7 @@ function zeichneSkala() {
 function einstellungen() {
   tabs('e');
   $('#app').innerHTML = `<div class="blatt"><div class="inhalt einst">
-    <h3 style="margin-top:0">VERBINDUNG</h3>
+    <h3 style="margin-top:0">VERBINDUNG <span class="klein" style="font-weight:normal">· App-Version 14</span></h3>
     <h3>GITHUB (Protokolle überall)</h3>
     <label>Daten-Repository (Benutzer/Name)</label><input id="e_repo" class="feld" value="${esc(cfg.repo)}" placeholder="z. B. hk-aerosports/hk-protokoll-daten" autocapitalize="off" autocomplete="off">
     <label>Token (github_pat_…)</label><input id="e_token" class="feld" type="password" value="${esc(cfg.token)}" placeholder="nur auf diesem Gerät gespeichert" autocomplete="off">
