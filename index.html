@@ -1,0 +1,549 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HK Protokolle</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HK Protokoll">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16304f">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#16304f;--blau:#2c6fbb;--hell:#f2f6fa;--linie:#d5dee8;--text:#26323f;--dim:#6b7888;--gruen:#2e9e5b;--rot:#c8473b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#e9eef4}
+header{background:var(--navy);color:#fff;padding:14px 16px calc(14px);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img{height:26px}
+header .t{margin-left:auto;font-size:13px;opacity:.8;text-align:right}
+main{max-width:860px;margin:0 auto;padding:14px}
+form.suche{display:flex;gap:8px;margin:4px 0 12px}
+form.suche input{flex:1;font-size:18px;padding:12px 14px;border:2px solid var(--blau);border-radius:12px;background:#fffbe6}
+button,.knopf{font-size:16px;padding:12px 16px;border:0;border-radius:12px;background:var(--blau);color:#fff;font-weight:600;text-decoration:none;display:inline-block;cursor:pointer}
+.knopf.grau{background:#fff;color:var(--navy);border:1px solid var(--linie)}
+.reiter{display:flex;gap:6px;margin-bottom:10px}
+.reiter a{flex:1;text-align:center;padding:9px;border-radius:10px;background:#fff;color:var(--navy);text-decoration:none;font-weight:600;font-size:14px;border:1px solid var(--linie)}
+.reiter a.an{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stat{display:flex;gap:8px;margin-bottom:12px}
+.stat div{flex:1;background:#fff;border-radius:12px;padding:10px;text-align:center;border:1px solid var(--linie)}
+.stat b{display:block;font-size:24px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--dim)}
+.liste a{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none;color:var(--text);border:1px solid var(--linie)}
+.liste .nr{font-weight:700;font-size:18px;color:var(--navy);min-width:70px}
+.liste .mitte{flex:1;font-size:14px}
+.klein{color:var(--dim);font-size:12px}
+.marke{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e2ecf8;color:var(--blau)}
+.marke.w{background:#fdf0d8;color:#a66a00}
+.leer{text-align:center;color:var(--dim);padding:30px}
+.blatt{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--linie)}
+.kopf{background:var(--navy);color:#fff;padding:18px;display:flex;align-items:center}
+.kopf img{height:24px;max-width:60%}
+.kopf .ti{margin-left:auto;font-weight:700;font-size:16px;text-align:right}
+.inhalt{padding:16px}
+h3{background:var(--blau);color:#fff;font-size:13px;letter-spacing:.5px;padding:7px 10px;border-radius:6px;margin:16px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 4px;border-bottom:1px solid var(--linie)}
+td.l{color:var(--dim);width:44%}
+td.w{font-weight:600}
+table.h th{background:var(--hell);font-size:12px;color:var(--dim);padding:7px;border:1px solid var(--linie)}
+table.h td{text-align:center;border:1px solid var(--linie)}
+textarea{width:100%;min-height:120px;font-size:16px;padding:10px;border:1px solid var(--linie);border-radius:10px;font-family:inherit}
+.feld{width:100%;font-size:16px;padding:10px;border:1px solid var(--linie);border-radius:10px;margin:4px 0 12px;font-family:inherit}
+form.anm label{display:block;margin-top:4px}
+.ok{background:#e3f5ea;color:var(--gruen);padding:10px;border-radius:10px;margin-bottom:10px;font-weight:600}
+.fehler{background:#fbe6e3;color:var(--rot);padding:10px;border-radius:10px;margin-bottom:10px;font-weight:600}
+.unterschrift{display:none}
+.aktion{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.fuss{font-size:11px;color:var(--dim);text-align:center;padding:12px}
+.anm-druck{display:none;white-space:pre-wrap;border:1px solid var(--linie);border-radius:8px;padding:10px;min-height:60px}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}
+ header,.aktion,.noprint,form.anm{display:none!important}
+ main{padding:0;max-width:none}
+ .blatt{border:0;border-radius:0}
+ .anm-druck{display:block}
+ .unterschrift{display:flex;justify-content:space-between;margin-top:30px;font-size:14px}
+ @page{size:A4;margin:12mm}
+}
+
+nav.tabs{display:flex;gap:6px;margin:0 0 12px}
+nav.tabs a{flex:1;text-align:center;padding:10px 4px;font-size:15px;border-radius:10px;background:#fff;color:var(--navy);text-decoration:none;font-weight:700;border:1px solid var(--linie)}
+nav.tabs a.an{background:var(--blau);color:#fff;border-color:var(--blau)}
+.live-hoehe{font-size:64px;font-weight:800;color:var(--navy);text-align:center;line-height:1}
+.live-hoehe small{font-size:22px;color:var(--dim);font-weight:600}
+.kachel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.kachel>div{background:#fff;border:1px solid var(--linie);border-radius:12px;padding:10px;text-align:center}
+.kachel b{display:block;font-size:20px;color:var(--navy)}
+.kachel span{font-size:12px;color:var(--dim)}
+.balken{height:10px;border-radius:5px;background:#e3e9f0;overflow:hidden;margin-top:6px}
+.balken i{display:block;height:100%}
+.zielknoepfe{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.zielknoepfe button{padding:16px 0;font-size:18px;background:#fff;color:var(--navy);border:2px solid var(--blau)}
+.zielknoepfe button.an{background:var(--blau);color:#fff}
+.banner{background:#fdf0d8;color:#8a5a00;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;text-align:center}
+.banner.rot{background:#fbe6e3;color:var(--rot)}
+.auswahl{display:flex;align-items:center}
+.auswahl input[type=checkbox]{width:24px;height:24px;margin:0 10px 0 0}
+.leiste{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--linie);padding:12px;margin:0 -14px;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.leiste .zeile{display:flex;gap:8px;margin-bottom:8px}
+.leiste input{flex:1;font-size:16px;padding:10px;border:1px solid var(--linie);border-radius:10px;min-width:0}
+.einst label{display:block;font-size:13px;color:var(--dim);margin-top:12px}
+</style></head><body>
+<header><a href="#/"><img src="logo.png" alt="HK-Aerosports"></a><div class="t" id="status">Protokolle</div></header>
+<main><nav class="tabs noprint" id="tabs"></nav><div id="app"><div class="leer">Lade …</div></div></main>
+<script>
+/* HK-Aerosports Protokoll-App – Version 11
+   Daten: privates GitHub-Repository (daten.json), Änderungen -> aenderungen.json, der Pi übernimmt sie.
+   Ohne GitHub-Einstellungen und vom Pi geöffnet: Daten direkt vom Pi.
+   Live-Ansicht: direkt vom Pi (über Tailscale). */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (x) { return d; } },
+            set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }};
+const VOM_PI = location.port === '8080' || location.hostname.endsWith('.ts.net');
+let cfg = ls.get('hkcfg', {token: '', repo: '', pi: VOM_PI ? '' : 'https://hoehenkammer.tail6922e5.ts.net'});
+const GH_API = () => (cfg.api || 'https://api.github.com').replace(/\/$/, '');
+const quelle = () => (cfg.token && cfg.repo) ? 'github' : (VOM_PI ? 'pi' : '');
+const piBasis = () => VOM_PI ? '' : (cfg.pi || '').replace(/\/$/, '');
+let D = null, remote = [], online = false, filt = 'alle', suche = '', wahl = null, livetimer = null;
+
+const zahl = (v, e) => v == null ? '' : Number(v).toFixed(1).replace('.', ',') + (e ? ' ' + e : '');
+const datum = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? d.slice(8,10) + '.' + d.slice(5,7) + '.' + d.slice(0,4) : esc(d);
+const artVon = e => e.a === 'w' ? 'wartung' : 'neubau';
+const pfad = e => '#/' + artVon(e) + '/' + encodeURIComponent(e.nr);
+const schl = (art, nr) => art + '|' + String(nr).toUpperCase();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+const b64dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+
+function holen(url, opt, ms) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms || 4000);
+  return fetch(url, Object.assign({signal: c.signal}, opt || {})).finally(() => clearTimeout(t));
+}
+// ---- GitHub
+async function ghGet(datei) {
+  const r = await holen(`${GH_API()}/repos/${cfg.repo}/contents/${datei}?t=${Date.now()}`,
+    {headers: {Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json'}, cache: 'no-store'}, 6000);
+  if (r.status === 404) return {inhalt: null, sha: null};
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const j = await r.json();
+  return {inhalt: b64dec(j.content || ''), sha: j.sha};
+}
+async function ghPut(datei, text, sha, nachricht) {
+  const r = await holen(`${GH_API()}/repos/${cfg.repo}/contents/${datei}`, {method: 'PUT',
+    headers: {Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
+    body: JSON.stringify(Object.assign({message: nachricht, content: b64enc(text)}, sha ? {sha} : {}))}, 10000);
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+}
+// ---- Änderungen: lokal gemerkt (offen) -> GitHub/Pi
+const offen = () => ls.get('hkoffen', []);
+const offenSetzen = l => ls.set('hkoffen', l);
+function merken(liste) {                        // [{art, nr, kunde?, anm?}]
+  const l = offen();
+  for (const o of liste) l.push(Object.assign({id: uid(), zeit: new Date().toISOString()}, o));
+  offenSetzen(l); anwenden();
+}
+async function abgleichen() {
+  const l = offen(); if (!l.length) return;
+  if (quelle() === 'github') {
+    for (let v = 0; v < 3; v++) {
+      try {
+        const {inhalt, sha} = await ghGet('aenderungen.json');
+        const alt = inhalt ? JSON.parse(inhalt) : [];
+        await ghPut('aenderungen.json', JSON.stringify(alt.concat(l)), sha, l.length + ' Änderung(en) aus der App');
+        offenSetzen(offen().filter(x => !l.some(y => y.id === x.id)));
+        remote = alt.concat(l); ls.set('hkremote', remote);
+        return;
+      } catch (x) { if (String(x).includes('409')) continue; throw x; }
+    }
+  } else if (quelle() === 'pi') {
+    const r = await holen(piBasis() + '/api/notiz', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({liste: l})}, 8000);
+    const j = await r.json(); if (!j.ok) throw 0;
+    offenSetzen(offen().filter(x => !l.some(y => y.id === x.id)));
+  }
+}
+function anwenden() {                           // wartende Änderungen über die Daten legen
+  if (!D) return;
+  for (const o of remote.concat(offen())) {
+    const e = D.e.find(x => schl(artVon(x), x.nr) === schl(o.art, o.nr));
+    if (!e) continue;
+    if (o.kunde != null) e.k = o.kunde;
+    if (o.anm != null) e.anm = o.anm;
+  }
+}
+let laedt = false;
+async function laden() {
+  if (laedt) return; laedt = true;
+  try {
+    if (!quelle()) throw 'keine';
+    await abgleichen().catch(() => {});
+    if (quelle() === 'github') {
+      const [d, a] = await Promise.all([ghGet('daten.json'), ghGet('aenderungen.json')]);
+      if (!d.inhalt) throw new Error('daten.json fehlt noch – der Pi lädt sie beim ersten Abgleich hoch');
+      D = JSON.parse(d.inhalt); remote = a.inhalt ? JSON.parse(a.inhalt) : [];
+    } else {
+      const r = await holen(piBasis() + '/api/daten', {cache: 'no-store'}, 3500);
+      if (!r.ok) throw 0; D = await r.json(); remote = [];
+    }
+    online = true; ls.set('hkdaten', D); ls.set('hkremote', remote);
+  } catch (x) {
+    online = false; D = ls.get('hkdaten', null); remote = ls.get('hkremote', []);
+  }
+  laedt = false; anwenden(); kopf(); zeige();
+}
+function kopf() {
+  const n = offen().length, w = remote.length;
+  const q = quelle() === 'github' ? 'GitHub' : 'Pi';
+  let t = 'Protokolle<br>';
+  if (!quelle()) t += '<span style="color:#f2c46b">● bitte einrichten</span>';
+  else if (online) t += `<span style="color:#8fd19e">● ${q}</span>`;
+  else t += `<span style="color:#f2c46b">● offline${D ? ' · Stand ' + esc(D.stand) : ''}</span>`;
+  if (n) t += ` · <span style="color:#f2c46b">${n} am Handy</span>`;
+  if (w && quelle() === 'github') t += ` · <span style="color:#cfe0f5">${w} warten auf Pi</span>`;
+  $('#status').innerHTML = t;
+}
+function tabs(ak) {
+  $('#tabs').innerHTML = [['#/', 'Protokolle', 'p'], ['#/live', 'Live', 'l'], ['#/ventile', 'Einstellungen', 'v'], ['#/einstellungen', '⚙︎', 'e']]
+    .map(([h, n, k]) => `<a href="${h}" class="${ak === k ? 'an' : ''}" ${k === 'e' ? 'style="flex:0 0 52px"' : ''}>${n}</a>`).join('');
+}
+// ---- Liste (mit Mehrfach-Auswahl für Kunden)
+function liste() {
+  tabs('p');
+  if (!D) { $('#app').innerHTML = `<div class="leer">${quelle() ? 'Noch keine Daten gespeichert.<br>Einmal mit Internet öffnen.' : 'Bitte zuerst unter ⚙︎ einrichten.'}</div>`; return; }
+  const q = suche.trim().toLowerCase();
+  let t = D.e.filter(e => filt === 'alle' || (filt === 'neubau' ? e.a === 'n' : e.a === 'w'));
+  if (q) t = t.filter(e => e.nr.toLowerCase().includes(q) || (e.k || '').toLowerCase().includes(q) || (e.anm || '').toLowerCase().includes(q));
+  const viele = !q && !wahl && t.length > 80; const z = viele ? t.slice(0, 80) : t;
+  const zeilen = z.map(e => {
+    const k = schl(artVon(e), e.nr);
+    const inner = `<span class="nr">${esc(e.nr)}</span>
+      <span class="mitte">${e.k ? esc(e.k) : (e.a === 'w' ? '–' : 'Neubau')}<br><span class="klein">${datum(e.d)} · ${esc((e.t||'').slice(0,5))}${e.anm ? ' · 📝' : ''}</span></span>
+      <span class="marke${e.a === 'w' ? ' w' : ''}">${e.a === 'w' ? 'Wartung' : 'Neubau'}</span>`;
+    return wahl ? `<a class="auswahl" data-k="${esc(k)}"><input type="checkbox" ${wahl.has(k) ? 'checked' : ''}>${inner}</a>`
+                : `<a href="${pfad(e)}">${inner}</a>`;
+  }).join('') || `<div class="leer">${q ? 'Nichts gefunden für „' + esc(suche) + '“' : 'Noch keine Einträge'}</div>`;
+  const reiter = [['alle','Alle'],['neubau','Neubau'],['wartung','Wartung']]
+    .map(([k, n]) => `<a class="${filt === k ? 'an' : ''}" data-f="${k}">${n}</a>`).join('');
+  $('#app').innerHTML = `<form class="suche" id="sf"><input id="q" value="${esc(suche)}" placeholder="Seriennummer, W-Nr oder Kunde" autocomplete="off" inputmode="search" enterkeyhint="search"><button>Suchen</button></form>
+    ${wahl ? '' : `<div class="stat"><div><b>${D.gebaut}</b><span>gebaut</span></div><div><b>${D.gewartet}</b><span>gewartet</span></div></div>`}
+    <div class="reiter">${reiter}</div>
+    <div class="aktion" style="margin-top:0"><button class="knopf grau" id="mehr" type="button">${wahl ? 'Auswahl beenden' : '☑︎ Kunde für mehrere eintragen'}</button></div>
+    <div class="liste">${zeilen}</div>
+    ${viele ? `<div class="leer">… die neuesten 80 von ${t.length} – zum Finden oben suchen</div>` : ''}
+    ${wahl ? `<div class="leiste"><div class="zeile"><input id="von" inputmode="numeric" placeholder="von Nr."><input id="bis" inputmode="numeric" placeholder="bis Nr."><button type="button" id="bereich">Wählen</button></div>
+      <div class="zeile"><input id="mk" placeholder="Kunde für ${wahl.size} ausgewählte"><button type="button" id="mkok">Eintragen</button></div>
+      <div class="klein">${wahl.size} ausgewählt · Bereich wählt Neubau-Nummern von–bis</div></div>` : ''}`;
+  const qi = $('#q');
+  qi.addEventListener('input', () => { suche = qi.value; const pos = qi.selectionStart; liste(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); });
+  $('#sf').addEventListener('submit', ev => { ev.preventDefault(); if (wahl) return; const g = D.e.filter(e => e.nr.toLowerCase() === suche.trim().toLowerCase()); if (g.length === 1) location.hash = pfad(g[0]); });
+  document.querySelectorAll('.reiter a').forEach(a => a.onclick = () => { filt = a.dataset.f; liste(); });
+  $('#mehr').onclick = () => { wahl = wahl ? null : new Set(); liste(); };
+  if (wahl) {
+    document.querySelectorAll('a.auswahl').forEach(a => a.onclick = ev => {
+      const k = a.dataset.k; wahl.has(k) ? wahl.delete(k) : wahl.add(k);
+      a.querySelector('input').checked = wahl.has(k); $('#mk').placeholder = 'Kunde für ' + wahl.size + ' ausgewählte';
+      document.querySelector('.leiste .klein').textContent = wahl.size + ' ausgewählt · Bereich wählt Neubau-Nummern von–bis';
+      ev.preventDefault(); });
+    $('#bereich').onclick = () => {
+      const v = parseInt($('#von').value), b = parseInt($('#bis').value || $('#von').value);
+      if (isNaN(v) || isNaN(b)) return;
+      D.e.filter(e => e.a === 'n' && /^\d+$/.test(e.nr) && +e.nr >= Math.min(v, b) && +e.nr <= Math.max(v, b)).forEach(e => wahl.add(schl('neubau', e.nr)));
+      const mk = $('#mk').value; liste(); $('#mk').value = mk;
+    };
+    $('#mkok').onclick = async () => {
+      const kunde = $('#mk').value.trim();
+      if (!wahl.size) { alert('Bitte zuerst Höhenmesser auswählen.'); return; }
+      if (!kunde) { alert('Bitte einen Kunden eintippen.'); return; }
+      if (!confirm(`Kunde „${kunde}“ für ${wahl.size} Höhenmesser eintragen?`)) return;
+      merken([...wahl].map(k => { const [art, nr] = k.split('|'); const e = D.e.find(x => schl(artVon(x), x.nr) === k); return {art, nr: e ? e.nr : nr, kunde}; }));
+      wahl = null; await laden(); meldung('✔ Kunde eingetragen' + (online ? '' : ' – wird übertragen, sobald Internet da ist'));
+    };
+  }
+}
+function meldung(t) { const d = document.createElement('div'); d.className = 'ok noprint'; d.textContent = t; $('#app').prepend(d); setTimeout(() => d.remove(), 5000); }
+// ---- Protokoll
+function detail(art, nr) {
+  tabs('p');
+  const e = D && D.e.find(x => schl(artVon(x), x.nr) === schl(art, nr));
+  if (!e) { $('#app').innerHTML = '<div class="leer">Eintrag nicht gefunden.<br><br><a class="knopf" href="#/">Zur Liste</a></div>'; return; }
+  const w = e.a === 'w';
+  const hz = D.hoehen.map((h, i) => { const v = e.h[i]; const d = v == null ? '' : ((v - h > 0 ? '+' : '') + (v - h).toFixed(1).replace('.', ',') + ' m');
+    return `<tr><td>${h} m${D.pflicht.includes(h) ? '' : ' <span class="klein">(optional)</span>'}</td><td><b>${zahl(v, 'm')}</b></td><td>${d}</td></tr>`; }).join('');
+  $('#app').innerHTML = `<div class="aktion noprint"><a class="knopf grau" href="#/">← Liste</a><button onclick="window.print()">PDF / Drucken</button></div>
+  <div class="blatt"><div class="kopf"><img src="logo.png" alt="HK-Aerosports"><div class="ti">Prüfprotokoll<br>Höhenmesser</div></div><div class="inhalt">
+  <h3>GERÄT</h3><table>
+  <tr><td class="l">Art</td><td class="w">${w ? 'Wartung' : 'Neubau'}</td></tr>
+  <tr><td class="l">${w ? 'Wartungs-Nr' : 'Seriennummer'}</td><td class="w">${esc(e.nr)}</td></tr>
+  <tr><td class="l">Kunde</td><td class="w">${e.k ? esc(e.k) : '<span class="klein">–</span>'}</td></tr>
+  <tr><td class="l">Datum</td><td class="w">${datum(e.d)}</td></tr>
+  <tr><td class="l">Uhrzeit</td><td class="w">${esc(e.t)}</td></tr></table>
+  <h3>BEDINGUNGEN</h3><table>
+  <tr><td class="l">QFE Luftdruck Standort</td><td class="w">${zahl(e.qfe, 'hPa')}</td></tr>
+  <tr><td class="l">QNH auf Meereshöhe</td><td class="w">${zahl(e.qnh, 'hPa')}</td></tr>
+  <tr><td class="l">Temperatur</td><td class="w">${zahl(e.temp, '°C')}</td></tr></table>
+  <h3>PRÜFHÖHEN (Kammer)</h3><table class="h"><tr><th>Prüfhöhe</th><th>Kammer erreicht</th><th>Differenz</th></tr>${hz}</table>
+  <h3>ANMERKUNG</h3><div class="anm-druck">${esc(e.anm)}</div>
+  <form class="anm" id="af">
+  <label class="klein" for="kunde">Kunde${w ? '' : ' (freiwillig)'}</label>
+  <input id="kunde" class="feld" value="${esc(e.k)}" placeholder="${w ? 'Kunde' : 'Kunde, falls bekannt'}" autocomplete="off">
+  <label class="klein" for="anm">Anmerkung</label>
+  <textarea id="anm" placeholder="Anmerkung eintippen, z. B. Zifferblatt Nr. 3, Zeiger nachgestellt …">${esc(e.anm)}</textarea>
+  <div class="aktion"><button>Speichern</button></div></form>
+  <div class="unterschrift"><span>Geprüft von: ________________________</span><span>Datum: ______________</span></div>
+  </div><div class="fuss">HK-Aerosports GmbH · Kirchberg an der Raab · Prüfung in der elektronischen Höhenkammer</div></div>`;
+  $('#af').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    merken([{art, nr: e.nr, kunde: $('#kunde').value.trim(), anm: $('#anm').value.trim()}]);
+    await laden();
+    meldung(online ? '✔ Gespeichert' + (quelle() === 'github' ? ' – der Pi übernimmt es in die Excel, sobald er läuft' : '')
+                   : '📤 Am Handy gespeichert – wird übertragen, sobald Internet da ist');
+  });
+}
+// ---- Live
+function live() {
+  tabs('l');
+  $('#app').innerHTML = `<div id="lv"><div class="leer">Verbinde mit dem Pi …</div></div>
+    <h3 class="noprint">ZIELHÖHE WÄHLEN</h3><div class="zielknoepfe" id="zk">${[100,1000,2000,3000,4000,6000].map(m => `<button data-m="${m}">${m}</button>`).join('')}</div>
+    <div class="klein" style="margin-top:8px">Wirkt wie ein kurzer Druck auf die Taste am Schrank.</div>`;
+  document.querySelectorAll('#zk button').forEach(b => b.onclick = async () => {
+    const m = b.dataset.m;
+    if (!confirm(`Kammer auf ${m} m fahren?`)) return;
+    try { const r = await holen(piBasis() + '/api/ziel', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({m})}, 4000);
+          const j = await r.json(); if (!j.ok) throw 0; } catch (x) { alert('Pi nicht erreichbar – Befehl nicht gesendet.'); }
+  });
+  const runde = async () => {
+    if (location.hash !== '#/live') { clearInterval(livetimer); livetimer = null; return; }
+    let z = null;
+    try { const r = await holen(piBasis() + '/api/live', {cache: 'no-store'}, 2500); z = await r.json(); } catch (x) {}
+    const lv = $('#lv'); if (!lv) return;
+    if (!z) { lv.innerHTML = `<div class="banner rot">Pi nicht erreichbar</div><div class="leer">Ist der Pi eingeschaltet und Tailscale am Handy verbunden?<br>Adresse unter ⚙︎: ${esc(piBasis() || location.origin)}</div>`; return; }
+    if (z.alter == null || z.alter > 5) { lv.innerHTML = '<div class="banner">Dashboard läuft nicht</div><div class="leer">Der Pi ist erreichbar, aber das Dashboard ist geschlossen.</div>'; return; }
+    const pct = (v, f) => `<div class="balken"><i style="width:${Math.max(0, Math.min(100, v || 0))}%;background:${f}"></i></div>`;
+    document.querySelectorAll('#zk button').forEach(b => b.classList.toggle('an', Math.round(z.ziel_hoehe) === +b.dataset.m));
+    lv.innerHTML = `${z.status ? `<div class="banner${/VENTILSCHUTZ/.test(z.status) ? ' rot' : ''}">${esc(z.status)}</div>` : ''}
+      ${z.verbunden ? '' : '<div class="banner rot">Arduino nicht verbunden</div>'}
+      <div class="kachel" style="grid-template-columns:1fr"><div><span>AKTUELLE HÖHE</span><div class="live-hoehe">${Math.round(z.hoehe ?? 0)} <small>m</small></div>
+        <span>Ziel ${Math.round(z.ziel_hoehe ?? 0)} m · ${z.manueller_modus ? 'HAND' : 'AUTO'}${z.vario != null ? ' · ' + zahl(z.vario, 'm/s') : ''}</span></div></div>
+      <div class="kachel">
+        <div><span>STEIGEN</span><b>${z.steigen ?? 0} %</b>${pct(z.steigen, '#2e9e5b')}</div>
+        <div><span>SINKEN</span><b>${z.sinken ?? 0} %</b>${pct(z.sinken, '#c8473b')}</div>
+        <div><span>Kammerdruck</span><b>${zahl(z.kammerdruck, 'hPa')}</b></div>
+        <div><span>QFE Standort</span><b>${zahl(z.qfe_live, 'hPa')}</b></div>
+        <div><span>Kammer</span><b>${zahl(z.kammer_temp, '°C')}</b></div>
+        <div><span>Raum / Schrank</span><b>${zahl(z.raum_temp, '°')} / ${zahl(z.innen_temp, '°')}</b></div>
+      </div>
+      ${wetterKachel(z)}
+      <div class="klein" style="text-align:center">${z.modus === 'WARTUNG' ? 'Wartung' : 'Neubau'} · Nr. ${esc(z.nummer)} · Stufen: ${
+        Object.entries(z.stufen || {}).filter(([k, v]) => v != null).map(([k]) => k).join(', ') || '–'}</div>`;
+  };
+  runde(); if (!livetimer) livetimer = setInterval(runde, 1000);
+}
+// ---- Wetterstationen (GeoSphere Austria) im Vergleich zu B2
+function wetterKachel(z) {
+  const w = z.wetter; if (!w || w.qfe == null || z.wetter_anzeigen === false) return '';
+  const alt = w.alter_min != null && w.alter_min > 40;
+  const d = z.qfe_live != null ? z.qfe_live - w.qfe : null;
+  const farbe = '#6b7888';                       // nur Anzeige, keine Bewertung
+  const st = (w.stationen || []).filter(s => s.p_standort != null)
+    .map(s => `${esc(s.name)} ${zahl(s.p_standort)} <span style="color:#9aa6b3">(${s.km} km, ${s.hoehe} m)</span>`).join('<br>');
+  return `<div class="kachel" style="grid-template-columns:1fr"><div style="text-align:left">
+    <span>WETTERSTATIONEN auf ${Math.round(w.standort_m)} m umgerechnet${alt ? ' · älter als 40 min' : ''}</span>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0">
+      <b style="font-size:22px">${zahl(w.qfe, 'hPa')}</b>
+      <b style="color:${farbe}">${d == null ? '' : 'B2 ' + (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + ' hPa'}</b></div>
+    <div class="klein">QNH ${zahl(w.qnh, 'hPa')}${w.streuung != null ? ' · Streuung der Stationen ' + zahl(w.streuung, 'hPa') : ''}<br>${st}<br>
+    Messzeit ${esc((w.messzeit || '').replace('T', ' ').slice(0, 16))} UTC · Daten: GeoSphere Austria (CC BY 4.0)</div></div></div>`;
+}
+// ---- Ventile: Poti-Kurven, Ventilschutz, Skala-Abgleich (direkt am Pi)
+let VF = null, vtimer = null;
+const POTI_Z = [['Nullbereich', 0, 20, v => v + ' %'], ['Feinbereich', 10, 30, v => (v / 10).toFixed(1)], ['Max. Öffnung', 20, 100, v => v + ' %']];
+function kurveY(x, n, k, m) { if (x * 100 <= n) return 0; let y = (x - n / 100) / (1 - n / 100); return Math.pow(y, k / 10) * m; }
+function kurveSvg(v) {
+  const [n, k, m] = VF.poti[v]; let p = [];
+  for (let i = 0; i <= 40; i++) { const x = i / 40; p.push((x * 300).toFixed(1) + ',' + (100 - kurveY(x, n, k, m)).toFixed(1)); }
+  const pos = VF.pos[v]; let dot = '';
+  if (pos != null) { const x = pos / 100; dot = `<circle cx="${x * 300}" cy="${100 - kurveY(x, n, k, m)}" r="6" fill="#fff" stroke="${v ? '#c8473b' : '#2e9e5b'}" stroke-width="3"/>`; }
+  return `<svg viewBox="-6 -6 312 112" style="width:100%;height:90px;background:#f2f6fa;border-radius:8px"><polyline fill="none" stroke="${v ? '#c8473b' : '#2e9e5b'}" stroke-width="3" points="${p.join(' ')}"/>${dot}</svg>`;
+}
+function ventile() {
+  tabs('v');
+  if (vtimer) clearInterval(vtimer);
+  VF = null;
+  $('#app').innerHTML = '<div id="vf"><div class="leer">Verbinde mit dem Pi …</div></div>';
+  const runde = async () => {
+    if (location.hash !== '#/ventile') { clearInterval(vtimer); vtimer = null; return; }
+    let z = null;
+    try { const r = await holen(piBasis() + '/api/live', {cache: 'no-store'}, 2500); z = await r.json(); } catch (x) {}
+    if (!z || z.alter == null || z.alter > 5) {
+      if (!VF) $('#vf').innerHTML = `<div class="banner rot">${z ? 'Dashboard läuft nicht' : 'Pi nicht erreichbar'}</div><div class="leer">Ventile lassen sich nur einstellen, wenn Pi und Dashboard laufen (und Tailscale am Handy verbunden ist).</div>`;
+      return;
+    }
+    if (!VF) {
+      if (!z.poti_cfg) { $('#vf').innerHTML = '<div class="banner">Arduino liefert noch keine Ventil-Einstellungen (Sketch V3.1 oder neuer nötig)</div>'; return; }
+      VF = {wetter: z.wetter_anzeigen, poti: z.poti_cfg.map(a => a.slice()), vs: (z.vschutz_cfg || [25, 45]).slice(), pw: (z.potiweg_cfg || [[0, 512, 1023], [0, 512, 1023]]).map(a => a.slice()),
+            pwNeu: [false, false], hatVs: !!z.vschutz_cfg, hatPw: !!z.potiweg_cfg, roh: z.poti_roh || [null, null], pos: z.poti_pos || [null, null]};
+      zeichneVentile();
+    } else {
+      VF.roh = z.poti_roh || [null, null]; VF.pos = z.poti_pos || [null, null];
+      for (const v of [0, 1]) { const j = $('#jetzt' + v); if (j) j.textContent = VF.pos[v] == null ? '–' : `Poti jetzt ${Math.round(VF.pos[v])} %`;
+                                const k = $('#kurve' + v); if (k) k.innerHTML = kurveSvg(v); }
+      if (VF.warte && z.korr_antwort) { $('#vinfo').innerHTML = /^OK/.test(z.korr_antwort) ? '<div class="ok">✔ Gespeichert im Arduino</div>' : '<div class="fehler">Arduino: ' + esc(z.korr_antwort) + '</div>'; VF.warte = false; }
+    }
+  };
+  runde(); vtimer = setInterval(runde, 1000);
+}
+function zeichneVentile() {
+  const spalte = v => `<div class="blatt" style="margin-bottom:12px"><div class="inhalt">
+    <h3 style="margin-top:0;background:${v ? '#c8473b' : '#2e9e5b'}">${v ? '▼ SINKEN' : '▲ STEIGEN'}</h3>
+    ${POTI_Z.map(([n, lo, hi, f], i) => `<label class="klein">${n}: <b id="w${v}${i}">${f(VF.poti[v][i])}</b></label>
+      <input type="range" min="${lo}" max="${hi}" value="${VF.poti[v][i]}" data-v="${v}" data-i="${i}" class="pr" style="width:100%">`).join('')}
+    <div id="kurve${v}" style="margin-top:8px">${kurveSvg(v)}</div>
+    <div class="klein" id="jetzt${v}" style="margin-top:6px">${VF.pos[v] == null ? '–' : `Poti jetzt ${Math.round(VF.pos[v])} %`}</div>
+  </div></div>`;
+  $('#vf').innerHTML = `${spalte(0)}${spalte(1)}
+    <div class="blatt"><div class="inhalt"><h3 style="margin-top:0">VENTILSCHUTZ</h3>
+    <div class="klein">max. Zeit am Stück offen, danach beide Ventile zu bis Tastendruck</div>
+    ${['Ziel bis 4000 m', 'Ziel 6000 m'].map((n, i) => `<label class="klein">${n}: <b id="vs${i}">${VF.vs[i]} s</b></label>
+      <input type="range" min="5" max="120" value="${VF.vs[i]}" data-i="${i}" class="vsr" style="width:100%">`).join('')}
+    ${VF.hatVs ? '' : '<div class="klein" style="color:#c8473b">Ventilschutz braucht Sketch V3.2</div>'}
+    </div></div>
+    <div class="aktion"><a class="knopf grau" href="#/skala" style="flex:1;text-align:center">Skala abgleichen (0 · 10 · 20 … 100 %) …</a></div>
+    <div class="blatt" style="margin-top:12px"><div class="inhalt"><h3 style="margin-top:0">ANZEIGE</h3>
+      <label class="auswahl" style="justify-content:space-between;font-size:16px"><span>Wetterstationen einblenden<br><span class="klein">nur zum Vergleich mit B2, kein Einfluss auf die Kammer</span></span>
+      <input type="checkbox" id="wetter_an" ${VF.wetter !== false ? 'checked' : ''} style="width:28px;height:28px"></label>
+    </div></div>
+    <div id="vinfo"></div>
+    <div class="aktion"><button id="vok" style="flex:1">Im Arduino speichern</button></div>`;
+  document.querySelectorAll('.pr').forEach(el => el.oninput = () => {
+    const v = +el.dataset.v, i = +el.dataset.i; VF.poti[v][i] = +el.value;
+    $('#w' + v + i).textContent = POTI_Z[i][3](+el.value); $('#kurve' + v).innerHTML = kurveSvg(v); });
+  $('#wetter_an').onchange = async ev => {
+    const an = ev.target.checked;
+    try { const r = await holen(piBasis() + '/api/anzeige', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({wetter_anzeigen: an})}, 4000);
+          const j = await r.json(); if (!j.ok) throw 0; VF.wetter = an; }
+    catch (x) { ev.target.checked = !an; alert('Pi nicht erreichbar – nicht geändert.'); }
+  };
+  document.querySelectorAll('.vsr').forEach(el => el.oninput = () => { const i = +el.dataset.i; VF.vs[i] = +el.value; $('#vs' + i).textContent = el.value + ' s'; });
+  $('#vok').onclick = async () => {
+    if (!confirm('Einstellungen im Arduino speichern?')) return;
+    const bef = ['POTI,' + VF.poti[0].concat(VF.poti[1]).join(',')];
+    if (VF.hatVs) bef.push('VSCHUTZ,' + VF.vs.join(','));
+    try {
+      for (const b of bef) {
+        const r = await holen(piBasis() + '/api/befehl', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({befehl: b})}, 4000);
+        const j = await r.json(); if (!j.ok) throw 0;
+        await new Promise(res => setTimeout(res, 400));
+      }
+      VF.warte = true;
+      $('#vinfo').innerHTML = '<div class="ok" style="background:#fdf3dd;color:#a66a00">Gesendet – warte auf Bestätigung vom Arduino …</div>';
+    } catch (x) { $('#vinfo').innerHTML = '<div class="fehler">Pi nicht erreichbar – nicht gespeichert.</div>'; }
+  };
+}
+// ---- Skala-Abgleich: 11 Punkte je Poti (0, 10 ... 100 %)
+const SK_STD = Array.from({length: 11}, (_, i) => Math.round(i * 1023 / 10));
+let SK = null, sktimer = null;
+async function befehl(b) {
+  const r = await holen(piBasis() + '/api/befehl', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({befehl: b})}, 4000);
+  const j = await r.json(); if (!j.ok) throw 0;
+}
+function skala() {
+  tabs('v');
+  if (sktimer) clearInterval(sktimer);
+  SK = null;
+  $('#app').innerHTML = '<div id="sk"><div class="leer">Verbinde mit dem Pi …</div></div>';
+  const runde = async () => {
+    if (location.hash !== '#/skala') { clearInterval(sktimer); sktimer = null; return; }
+    let z = null;
+    try { const r = await holen(piBasis() + '/api/live', {cache: 'no-store'}, 2500); z = await r.json(); } catch (x) {}
+    if (!z || z.alter == null || z.alter > 5) { if (!SK) $('#sk').innerHTML = `<div class="banner rot">${z ? 'Dashboard läuft nicht' : 'Pi nicht erreichbar'}</div>`; return; }
+    if (!SK) {
+      if (!z.potiweg_cfg) { $('#sk').innerHTML = '<div class="banner">Skala-Abgleich braucht Sketch V3.3 am Arduino</div><div class="aktion"><a class="knopf grau" href="#/ventile">← Ventile</a></div>'; return; }
+      SK = {v: 0, w: z.potiweg_cfg.map(a => a.slice()), neu: [new Set(), new Set()], std: [false, false], roh: z.poti_roh || [null, null], pos: z.poti_pos || [null, null]};
+      zeichneSkala();
+    } else {
+      SK.roh = z.poti_roh || [null, null]; SK.pos = z.poti_pos || [null, null];
+      const j = $('#skj'); if (j) j.textContent = jetztText();
+      if (SK.warte && z.korr_antwort) { $('#skinfo').innerHTML = /^OK/.test(z.korr_antwort) ? '<div class="ok">✔ Skala im Arduino gespeichert</div>' : '<div class="fehler">Arduino: ' + esc(z.korr_antwort) + '</div>'; SK.warte = false; }
+    }
+  };
+  runde(); sktimer = setInterval(runde, 700);
+}
+const jetztText = () => SK.roh[SK.v] == null ? 'jetzt: –' : `jetzt: ${Math.round(SK.pos[SK.v] ?? 0)} %   (roh ${SK.roh[SK.v]})`;
+function zeichneSkala() {
+  const v = SK.v;
+  $('#sk').innerHTML = `<div class="blatt"><div class="inhalt">
+    <h3 style="margin-top:0">SKALA ABGLEICHEN</h3>
+    <div class="klein">Knopf genau auf die Skala-Marke drehen, dann den Wert antippen.</div>
+    <div class="reiter" style="margin-top:10px">${['▲ STEIGEN', '▼ SINKEN'].map((n, i) => `<a class="${v === i ? 'an' : ''}" data-v="${i}">${n}</a>`).join('')}</div>
+    <div id="skj" style="font-size:22px;font-weight:800;color:#a66a00;margin:6px 0 10px">${jetztText()}</div>
+    <div class="zielknoepfe">${SK.w[v].map((roh, i) => `<button type="button" class="skp${SK.neu[v].has(i) ? ' an' : ''}" data-i="${i}" style="font-size:15px;padding:10px 0">${i * 10} %<br><span style="font-size:12px;font-weight:400">${roh}</span></button>`).join('')}</div>
+    <div class="klein" style="margin-top:8px">${SK.std[v] ? 'wird auf Standard (gleichmäßig) gesetzt' : 'übernommen: ' + SK.neu[v].size + ' von 11 · blau = neu'}</div>
+    <div id="skinfo"></div>
+    <div class="aktion"><button type="button" class="knopf grau" id="skstd">Standard</button><a class="knopf grau" href="#/ventile">Abbrechen</a><button type="button" id="skok" style="flex:1">Speichern</button></div>
+  </div></div>`;
+  document.querySelectorAll('#sk .reiter a').forEach(a => a.onclick = () => { SK.v = +a.dataset.v; zeichneSkala(); });
+  document.querySelectorAll('button.skp').forEach(b => b.onclick = () => {
+    if (SK.roh[v] == null) { alert('Kein Rohwert vom Arduino.'); return; }
+    const i = +b.dataset.i; SK.w[v][i] = Math.round(SK.roh[v]); SK.neu[v].add(i); SK.std[v] = false; zeichneSkala(); });
+  $('#skstd').onclick = () => { SK.w[v] = SK_STD.slice(); SK.neu[v] = new Set(); SK.std[v] = true; zeichneSkala(); };
+  $('#skok').onclick = async () => {
+    const gueltig = w => { const auf = w[10] > w[0]; return w.every((x, i) => i === 0 || (auf ? x >= w[i - 1] + 10 : x + 10 <= w[i - 1])); };
+    for (const k of [0, 1]) if (SK.neu[k].size && !gueltig(SK.w[k])) { SK.v = k; zeichneSkala();
+      $('#skinfo').innerHTML = `<div class="fehler">${k ? 'SINKEN' : 'STEIGEN'}: Werte müssen der Reihe nach steigen – Punkte von 0 bis 100 % übernehmen</div>`; return; }
+    const bef = [];
+    for (const k of [0, 1]) {
+      if (SK.std[k]) bef.push(`POTIWEG,${k},R`);
+      else if (SK.neu[k].size) { SK.w[k].forEach((roh, i) => bef.push(`POTIPKT,${k},${i},${roh}`)); bef.push(`POTISAVE,${k}`); }
+    }
+    if (!bef.length) { location.hash = '#/ventile'; return; }
+    if (!confirm('Skala im Arduino speichern?')) return;
+    try {
+      for (const b of bef) { await befehl(b); await new Promise(r => setTimeout(r, 250)); }
+      SK.warte = true; SK.neu = [new Set(), new Set()]; SK.std = [false, false];
+      $('#skinfo').innerHTML = '<div class="ok" style="background:#fdf3dd;color:#a66a00">Gesendet – warte auf Bestätigung vom Arduino …</div>';
+    } catch (x) { $('#skinfo').innerHTML = '<div class="fehler">Pi nicht erreichbar – nicht gespeichert.</div>'; }
+  };
+}
+// ---- Einstellungen
+function einstellungen() {
+  tabs('e');
+  $('#app').innerHTML = `<div class="blatt"><div class="inhalt einst">
+    <h3 style="margin-top:0">VERBINDUNG</h3>
+    <h3>GITHUB (Protokolle überall)</h3>
+    <label>Daten-Repository (Benutzer/Name)</label><input id="e_repo" class="feld" value="${esc(cfg.repo)}" placeholder="z. B. hk-aerosports/hk-protokoll-daten" autocapitalize="off" autocomplete="off">
+    <label>Token (github_pat_…)</label><input id="e_token" class="feld" type="password" value="${esc(cfg.token)}" placeholder="nur auf diesem Gerät gespeichert" autocomplete="off">
+    <h3>PI (Live-Ansicht)</h3>
+    <label>Adresse des Pi</label><input id="e_pi" class="feld" value="${esc(cfg.pi)}" placeholder="https://hoehenkammer.tail6922e5.ts.net" autocapitalize="off">
+    <div class="aktion"><button id="e_ok">Speichern &amp; testen</button></div><div id="e_info" class="klein"></div>
+    <p class="klein">Der Token bleibt nur auf diesem Gerät. Ohne GitHub-Angaben holt die App die Daten direkt vom Pi (nur wenn sie vom Pi geöffnet wird).</p>
+  </div></div>`;
+  $('#e_ok').onclick = async () => {
+    cfg = {api: cfg.api, repo: $('#e_repo').value.trim().replace(/^https:\/\/github.com\//, '').replace(/\/$/, ''),
+           token: $('#e_token').value.trim(), pi: $('#e_pi').value.trim()};
+    ls.set('hkcfg', cfg); const info = $('#e_info'); info.textContent = 'Teste …';
+    let t = [];
+    if (cfg.repo && cfg.token) { try { const d = await ghGet('daten.json'); t.push(d.inhalt ? '✔ GitHub: Daten gefunden' : '⚠︎ GitHub erreichbar, aber noch keine daten.json (Pi muss erst abgleichen)'); }
+                                 catch (x) { t.push('✘ GitHub: ' + x.message + ' (Repository-Name oder Token prüfen)'); } }
+    try { const r = await holen(piBasis() + '/api/live', {}, 3000); await r.json(); t.push('✔ Pi erreichbar'); } catch (x) { t.push('– Pi gerade nicht erreichbar'); }
+    info.innerHTML = t.join('<br>'); ls.set('hkdaten', null); D = null; laden();
+  };
+}
+function zeige() {
+  const h = location.hash;
+  const m = h.match(/^#\/(neubau|wartung)\/(.+)$/);
+  if (h === '#/live') live();
+  else if (h === '#/ventile') ventile();
+  else if (h === '#/skala') skala();
+  else if (h === '#/einstellungen') einstellungen();
+  else if (m) detail(m[1], decodeURIComponent(m[2]));
+  else liste();
+  if (!m || true) window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', zeige);
+window.addEventListener('online', laden);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) laden(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!quelle()) location.hash = '#/einstellungen';
+laden();
+</script></body></html>
