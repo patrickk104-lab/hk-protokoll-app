@@ -92,7 +92,7 @@ nav.tabs a.an{background:var(--blau);color:#fff;border-color:var(--blau)}
 <header><a href="#/"><img src="logo.png" alt="HK-Aerosports"></a><div class="t" id="status">Protokolle</div></header>
 <main><nav class="tabs noprint" id="tabs"></nav><div id="app"><div class="leer">Lade …</div></div></main>
 <script>
-/* HK-Aerosports Protokoll-App – Version 14
+/* HK-Aerosports Protokoll-App – Version 15
    Daten: privates GitHub-Repository (daten.json), Änderungen -> aenderungen.json, der Pi übernimmt sie.
    Ohne GitHub-Einstellungen und vom Pi geöffnet: Daten direkt vom Pi.
    Live-Ansicht: direkt vom Pi (über Tailscale). */
@@ -106,6 +106,23 @@ const GH_API = () => (cfg.api || 'https://api.github.com').replace(/\/$/, '');
 const quelle = () => (cfg.token && cfg.repo) ? 'github' : (VOM_PI ? 'pi' : '');
 const piBasis = () => VOM_PI ? '' : (cfg.pi || '').replace(/\/$/, '');
 let D = null, remote = [], online = false, filt = 'alle', suche = '', wahl = null, livetimer = null;
+// ---- Vorführung: simulierte Fahrt, nur Anzeige, sendet nichts
+let demo = null;
+function demoStart() { demo = {h: 100, ziel: 4000, t: Date.now(), plan: [4000, 3000, 2000, 1000, 100], i: 0, halt: 0}; }
+function demoSchritt() {
+  const d = demo, now = Date.now(), dt = Math.min(2, (now - d.t) / 1000); d.t = now;
+  const diff = d.ziel - d.h, vmax = 160;                       // m/s, ähnlich der echten Kammer
+  let v = Math.max(-vmax, Math.min(vmax, diff * 0.6));
+  if (Math.abs(diff) < 3) { v = 0; d.h = d.ziel; d.halt += dt;
+    if (d.halt > 6) { d.i = (d.i + 1) % d.plan.length; d.ziel = d.plan[d.i]; d.halt = 0; } }
+  d.h += v * dt;
+  const qfe = 965.0, p = qfe * Math.pow(1 - 2.25577e-5 * Math.max(0, d.h - 100), 5.25588);
+  return {demo: true, alter: 0, verbunden: true, hoehe: d.h, ziel_hoehe: d.ziel, manueller_modus: false, vario: v,
+    steigen: v > 0 ? Math.round(Math.min(100, 20 + v / vmax * 80)) : 0, sinken: v < 0 ? Math.round(Math.min(100, 20 - v / vmax * 80)) : 0,
+    kammerdruck: p, qfe_live: qfe, kammer_temp: 21.4 - (d.h / 4000) * 1.5, raum_temp: 22.1, innen_temp: 27.3,
+    status: d.halt > 0 ? `Ziel ${d.ziel} m erreicht` : '', modus: 'NEUBAU', nummer: 'DEMO', stufen: {}, wetter: null};
+}
+
 
 const zahl = (v, e) => v == null ? '' : Number(v).toFixed(1).replace('.', ',') + (e ? ' ' + e : '');
 const datum = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? d.slice(8,10) + '.' + d.slice(5,7) + '.' + d.slice(0,4) : esc(d);
@@ -308,6 +325,7 @@ function live() {
     <div class="klein" style="margin-top:8px">Wirkt wie ein kurzer Druck auf die Taste am Schrank.</div>`;
   document.querySelectorAll('#zk button').forEach(b => b.onclick = async () => {
     const m = b.dataset.m;
+    if (demo) { demo.ziel = +m; demo.halt = 0; demo.plan = [+m]; demo.i = 0; return; }
     b.disabled = true; b.textContent = '…';
     try { const r = await holen(piBasis() + '/api/ziel', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({m})}, 4000);
           const j = await r.json(); if (!j.ok) throw 0; b.textContent = '✔ ' + m; b.classList.add('an'); }
@@ -315,22 +333,28 @@ function live() {
     setTimeout(() => { b.textContent = m; b.disabled = false; }, 1200);
   });
   const runde = async () => {
-    if (location.hash !== '#/live') { clearInterval(livetimer); livetimer = null; return; }
+    if (location.hash !== '#/live') { clearInterval(livetimer); livetimer = null; demo = null; return; }
     let z = null;
-    try { const r = await holen(piBasis() + '/api/live', {cache: 'no-store'}, 2500); z = await r.json(); } catch (x) {}
+    if (demo) z = demoSchritt();
+    else try { const r = await holen(piBasis() + '/api/live', {cache: 'no-store'}, 2500); z = await r.json(); } catch (x) {}
     const lv = $('#lv'); if (!lv) return;
-    const fehler = !z ? `Pi nicht erreichbar – ist der Pi eingeschaltet und Tailscale am Handy verbunden?`
+    const fehler = demo ? '' : !z ? `Pi nicht erreichbar – ist der Pi eingeschaltet und Tailscale am Handy verbunden?`
                  : (z.alter == null || z.alter > 5) ? 'Pi erreichbar, aber das Dashboard ist geschlossen.' : '';
     let vorher = null;
     if (fehler) {
       try { vorher = JSON.parse(localStorage.getItem('hklive') || 'null'); } catch (x) {}
       document.querySelectorAll('#zk button').forEach(b => b.classList.remove('an'));
-      if (!vorher || !vorher.z) { lv.innerHTML = `<div class="banner rot">Keine Live-Verbindung</div><div class="leer">${esc(fehler)}<br>Adresse unter ⚙︎: ${esc(piBasis() || location.origin)}</div>`; return; }
+      if (!vorher || !vorher.z) { lv.innerHTML = `<div class="banner rot">Keine Live-Verbindung</div><div class="leer">${esc(fehler)}<br>Adresse unter ⚙︎: ${esc(piBasis() || location.origin)}</div>
+        <div class="aktion" style="justify-content:center"><button id="demo_an">▶ Vorführung starten</button></div>`;
+        $('#demo_an').onclick = () => { demoStart(); runde(); }; return; }
       z = vorher.z;
     } else {
-      try { localStorage.setItem('hklive', JSON.stringify({z, t: Date.now()})); } catch (x) {}
+      if (!demo) try { localStorage.setItem('hklive', JSON.stringify({z, t: Date.now()})); } catch (x) {}
     }
-    const kopf = vorher ? `<div class="banner">OFFLINE – letzter Stand vom ${new Date(vorher.t).toLocaleString('de-AT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div><div class="klein" style="margin:-4px 0 8px">${esc(fehler)}</div>` : '';
+    const kopf = demo ? `<div class="banner" style="background:#5b3fa8;color:#fff">VORFÜHRUNG – Beispielfahrt, keine echten Werte</div>
+        <div class="aktion" style="justify-content:center;margin:-2px 0 8px"><button id="demo_aus">■ Vorführung beenden</button></div>`
+      : vorher ? `<div class="banner">OFFLINE – letzter Stand vom ${new Date(vorher.t).toLocaleString('de-AT', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})}</div><div class="klein" style="margin:-4px 0 8px">${esc(fehler)}</div>
+        <div class="aktion" style="justify-content:center;margin:0 0 8px"><button id="demo_an">▶ Vorführung starten</button></div>` : '';
     const pct = (v, f) => `<div class="balken"><i style="width:${Math.max(0, Math.min(100, v || 0))}%;background:${f}"></i></div>`;
     if (!vorher) document.querySelectorAll('#zk button').forEach(b => b.classList.toggle('an', Math.round(z.ziel_hoehe) === +b.dataset.m));
     lv.innerHTML = `${kopf}<div${vorher ? ' style="opacity:.55"' : ''}>${z.status ? `<div class="banner${/VENTILSCHUTZ/.test(z.status) ? ' rot' : ''}">${esc(z.status)}</div>` : ''}
@@ -348,6 +372,8 @@ function live() {
       ${wetterKachel(z)}
       <div class="klein" style="text-align:center">${z.modus === 'WARTUNG' ? 'Wartung' : 'Neubau'} · Nr. ${esc(z.nummer)} · Stufen: ${
         Object.entries(z.stufen || {}).filter(([k, v]) => v != null).map(([k]) => k).join(', ') || '–'}</div></div>`;
+    const da = $('#demo_an'); if (da) da.onclick = () => { demoStart(); runde(); };
+    const dx = $('#demo_aus'); if (dx) dx.onclick = () => { demo = null; runde(); };
   };
   runde(); if (!livetimer) livetimer = setInterval(runde, 1000);
 }
@@ -521,7 +547,7 @@ function zeichneSkala() {
 function einstellungen() {
   tabs('e');
   $('#app').innerHTML = `<div class="blatt"><div class="inhalt einst">
-    <h3 style="margin-top:0">VERBINDUNG <span class="klein" style="font-weight:normal">· App-Version 14</span></h3>
+    <h3 style="margin-top:0">VERBINDUNG <span class="klein" style="font-weight:normal">· App-Version 15</span></h3>
     <h3>GITHUB (Protokolle überall)</h3>
     <label>Daten-Repository (Benutzer/Name)</label><input id="e_repo" class="feld" value="${esc(cfg.repo)}" placeholder="z. B. hk-aerosports/hk-protokoll-daten" autocapitalize="off" autocomplete="off">
     <label>Token (github_pat_…)</label><input id="e_token" class="feld" type="password" value="${esc(cfg.token)}" placeholder="nur auf diesem Gerät gespeichert" autocomplete="off">
