@@ -92,7 +92,7 @@ nav.tabs a.an{background:var(--blau);color:#fff;border-color:var(--blau)}
 <header><a href="#/"><img src="logo.png" alt="HK-Aerosports"></a><div class="t" id="status">Protokolle</div></header>
 <main><nav class="tabs noprint" id="tabs"></nav><div id="app"><div class="leer">Lade …</div></div></main>
 <script>
-/* HK-Aerosports Protokoll-App – Version 11
+/* HK-Aerosports Protokoll-App – Version 12
    Daten: privates GitHub-Repository (daten.json), Änderungen -> aenderungen.json, der Pi übernimmt sie.
    Ohne GitHub-Einstellungen und vom Pi geöffnet: Daten direkt vom Pi.
    Live-Ansicht: direkt vom Pi (über Tailscale). */
@@ -308,9 +308,11 @@ function live() {
     <div class="klein" style="margin-top:8px">Wirkt wie ein kurzer Druck auf die Taste am Schrank.</div>`;
   document.querySelectorAll('#zk button').forEach(b => b.onclick = async () => {
     const m = b.dataset.m;
-    if (!confirm(`Kammer auf ${m} m fahren?`)) return;
+    b.disabled = true; b.textContent = '…';
     try { const r = await holen(piBasis() + '/api/ziel', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({m})}, 4000);
-          const j = await r.json(); if (!j.ok) throw 0; } catch (x) { alert('Pi nicht erreichbar – Befehl nicht gesendet.'); }
+          const j = await r.json(); if (!j.ok) throw 0; b.textContent = '✔ ' + m; b.classList.add('an'); }
+    catch (x) { b.textContent = m; alert('Pi nicht erreichbar – Befehl nicht gesendet.'); }
+    setTimeout(() => { b.textContent = m; b.disabled = false; }, 1200);
   });
   const runde = async () => {
     if (location.hash !== '#/live') { clearInterval(livetimer); livetimer = null; return; }

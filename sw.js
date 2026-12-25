@@ -1,5 +1,5 @@
 // HK Protokoll-App: App-Dateien am Gerät speichern, damit sie auch ohne Netz startet
-const CACHE = 'hk-protokoll-11';
+const CACHE = 'hk-protokoll-12';
 const SCHALE = ['./', 'index.html', 'logo.png', 'icon.png', 'manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SCHALE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
